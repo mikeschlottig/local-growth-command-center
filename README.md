@@ -1,6 +1,6 @@
 # Cloudflare Full-Stack React Template
 
-[![Deploy to Cloudflare]([cloudflarebutton])](https://deploy.workers.cloudflare.com)
+[![Deploy to Cloudflare]([![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mikeschlottig/local-growth-command-center))](https://deploy.workers.cloudflare.com)
 
 A production-ready full-stack application template powered by Cloudflare Workers for the backend API and React with Vite for the frontend. Features a modern UI with shadcn/ui components, Tailwind CSS, and seamless integration for rapid development and deployment.
 
@@ -114,7 +114,7 @@ This:
 - Deploys the Worker for `/api/*` routes.
 - Configures SPA fallback (`assets.not_found_handling: "single-page-application"`).
 
-[![Deploy to Cloudflare]([cloudflarebutton])](https://deploy.workers.cloudflare.com)
+[![Deploy to Cloudflare]([![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mikeschlottig/local-growth-command-center))](https://deploy.workers.cloudflare.com)
 
 ### Manual Deployment
 1. **Login**:
