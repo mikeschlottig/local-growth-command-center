@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, Variants } from 'framer-motion';
 import { BrandHero } from '@/components/dashboard/BrandHero';
 import { SeoHealth } from '@/components/dashboard/SeoHealth';
 import { GeoAuthority } from '@/components/dashboard/GeoAuthority';
@@ -8,8 +8,10 @@ import { MediaCenter } from '@/components/dashboard/MediaCenter';
 import { Storyboards } from '@/components/dashboard/Storyboards';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
+import { businessData } from '@/lib/mock-data';
 import { format } from 'date-fns';
-const containerVariants = {
+import { Sparkles } from 'lucide-react';
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -18,10 +20,10 @@ const containerVariants = {
     },
   },
 };
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 30, opacity: 0 },
-  visible: { 
-    y: 0, 
+  visible: {
+    y: 0,
     opacity: 1,
     transition: {
       type: "spring",
@@ -33,12 +35,28 @@ const itemVariants = {
 export function HomePage() {
   const lastUpdated = format(new Date(), 'MMM dd, HH:mm');
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50 font-sans selection:bg-blue-500/30">
+    <div className="min-h-screen bg-zinc-950 text-zinc-50 font-sans selection:bg-blue-500/30 overflow-x-hidden">
       <div className="absolute top-4 right-20 z-50 flex items-center gap-4">
         <Badge variant="outline" className="border-zinc-800 bg-zinc-900 text-zinc-400 py-1">
           Last Updated: {lastUpdated}
         </Badge>
         <ThemeToggle className="relative top-0 right-0" />
+      </div>
+      {/* Command Insights Marquee */}
+      <div className="bg-blue-600/10 border-b border-blue-500/20 py-2 overflow-hidden whitespace-nowrap">
+        <div className="flex animate-[shimmer_30s_linear_infinite] gap-12 items-center">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <React.Fragment key={i}>
+              {businessData.insights.map((insight) => (
+                <div key={`${i}-${insight.id}`} className="flex items-center gap-2">
+                  <Sparkles className="h-3 w-3 text-blue-400" />
+                  <span className="text-xs font-medium text-blue-300 uppercase tracking-wider">{insight.text}</span>
+                  <span className="text-[10px] text-zinc-500">{insight.timestamp}</span>
+                </div>
+              ))}
+            </React.Fragment>
+          ))}
+        </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="py-8 md:py-12 lg:py-16 space-y-12">

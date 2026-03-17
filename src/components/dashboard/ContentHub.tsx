@@ -3,9 +3,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { businessData, ContentItem } from '@/lib/mock-data';
-import { Send, Clock, CheckCircle2, FileText, Play, Radio, Share2 } from 'lucide-react';
+import { Send, Clock, CheckCircle2, FileText, Play, Radio, Share2, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { QuickPostModal } from './QuickPostModal';
+import { GeneratePlanModal } from './GeneratePlanModal';
+import { motion } from 'framer-motion';
 const IconMap = {
   Article: FileText,
   Video: Play,
@@ -15,6 +17,7 @@ const IconMap = {
 export function ContentHub() {
   const [selectedItem, setSelectedItem] = useState<ContentItem | null>(null);
   const [publishedIds, setPublishedIds] = useState<Set<string>>(new Set());
+  const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
   const handleSuccess = (id: string) => {
     setPublishedIds((prev) => new Set(prev).add(id));
   };
@@ -25,8 +28,17 @@ export function ContentHub() {
           <h2 className="text-2xl font-bold">3-Month Content Roadmap</h2>
           <p className="text-zinc-400">Automated content strategy and scheduling</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Send className="mr-2 h-4 w-4" /> Generate New Plan
+        <Button 
+          onClick={() => setIsGenerateModalOpen(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white group relative overflow-hidden"
+        >
+          <Sparkles className="mr-2 h-4 w-4 group-hover:rotate-12 transition-transform" />
+          Generate New Plan
+          <motion.div 
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+            animate={{ x: ['-100%', '200%'] }}
+            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+          />
         </Button>
       </div>
       <Tabs defaultValue="month1" className="w-full">
@@ -42,7 +54,7 @@ export function ContentHub() {
                 const Icon = IconMap[item.type];
                 const isItemPublished = item.status === 'Published' || publishedIds.has(item.id);
                 return (
-                  <Card key={item.id} className="group bg-zinc-900 border-zinc-800 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1">
+                  <Card key={item.id} className="group bg-zinc-900 border-zinc-800 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow">
                     <CardContent className="p-6 space-y-4">
                       <div className="flex justify-between items-start">
                         <div className="p-2 rounded-lg bg-zinc-800 text-zinc-400 group-hover:text-blue-400 transition-colors">
@@ -64,9 +76,9 @@ export function ContentHub() {
                       <div className="pt-4 flex items-center justify-between">
                         <span className="text-2xs font-mono text-zinc-500 uppercase">{item.date}</span>
                         {!isItemPublished && (
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setSelectedItem(item)}
                             className="h-8 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 p-0 px-2"
                           >
@@ -82,11 +94,15 @@ export function ContentHub() {
           </TabsContent>
         ))}
       </Tabs>
-      <QuickPostModal 
-        item={selectedItem} 
-        isOpen={!!selectedItem} 
-        onClose={() => setSelectedItem(null)} 
+      <QuickPostModal
+        item={selectedItem}
+        isOpen={!!selectedItem}
+        onClose={() => setSelectedItem(null)}
         onSuccess={handleSuccess}
+      />
+      <GeneratePlanModal 
+        isOpen={isGenerateModalOpen}
+        onClose={() => setIsGenerateModalOpen(false)}
       />
     </div>
   );

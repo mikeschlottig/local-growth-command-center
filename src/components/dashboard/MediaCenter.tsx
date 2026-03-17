@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Play, Pause, SkipBack, SkipForward, Video, Images, Music, Maximize2 } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Video, Images, Music, Maximize2, RefreshCw } from 'lucide-react';
 import { businessData } from '@/lib/mock-data';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { MediaLibrary } from './MediaLibrary';
 interface MediaCenterProps {
   variant: 'audio' | 'full';
 }
@@ -13,6 +14,7 @@ export function MediaCenter({ variant }: MediaCenterProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     if (variant === 'audio' && !audioRef.current) {
@@ -60,7 +62,7 @@ export function MediaCenter({ variant }: MediaCenterProps) {
               className="object-cover w-full h-full opacity-60 group-hover:scale-110 transition-transform duration-700"
             />
             <div className="absolute inset-0 flex items-center justify-center">
-              <div 
+              <div
                 onClick={togglePlay}
                 className="h-16 w-16 rounded-full bg-blue-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform cursor-pointer hover:bg-blue-500"
               >
@@ -75,18 +77,18 @@ export function MediaCenter({ variant }: MediaCenterProps) {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-zinc-500 font-mono w-8">{formatTime(currentTime)}</span>
-              <Slider 
-                value={[currentTime]} 
-                max={duration || 100} 
-                step={0.1} 
+              <Slider
+                value={[currentTime]}
+                max={duration || 100}
+                step={0.1}
                 onValueChange={handleSliderChange}
-                className="flex-1" 
+                className="flex-1"
               />
               <span className="text-[10px] text-zinc-500 font-mono w-8">{formatTime(duration)}</span>
             </div>
             <div className="flex items-center justify-center gap-6">
               <SkipBack className="h-5 w-5 text-zinc-400 cursor-pointer hover:text-white" onClick={() => { if(audioRef.current) audioRef.current.currentTime -= 10; }} />
-              <div 
+              <div
                 onClick={togglePlay}
                 className="h-10 w-10 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-300 hover:text-white cursor-pointer hover:bg-zinc-800"
               >
@@ -131,10 +133,10 @@ export function MediaCenter({ variant }: MediaCenterProps) {
               </div>
             </DialogTrigger>
             <DialogContent className="max-w-4xl p-0 bg-black border-zinc-800 overflow-hidden">
-              <video 
-                src="https://joy1.videvo.net/videvo_files/video/free/2019-11/large_watermarked/190301_08_Plumbing_03_preview.mp4" 
-                controls 
-                autoPlay 
+              <video
+                src="https://joy1.videvo.net/videvo_files/video/free/2019-11/large_watermarked/190301_08_Plumbing_03_preview.mp4"
+                controls
+                autoPlay
                 className="w-full h-full aspect-video"
               />
             </DialogContent>
@@ -161,8 +163,8 @@ export function MediaCenter({ variant }: MediaCenterProps) {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-3">
-            {(businessData.media.assets || []).map((url, i) => (
+          <div className="grid grid-cols-2 gap-3 relative">
+            {(businessData.media.assets || []).slice(0, 3).map((url, i) => (
               <div key={i} className="aspect-square rounded-lg overflow-hidden border border-zinc-700 bg-zinc-800 group cursor-pointer">
                 <img src={url} alt={`Asset ${i}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
               </div>
@@ -171,12 +173,23 @@ export function MediaCenter({ variant }: MediaCenterProps) {
               <span className="text-2xl group-hover:scale-125 transition-transform">+</span>
               <span className="text-[10px] uppercase font-bold">More</span>
             </div>
+            <div className="absolute -bottom-2 -right-2 bg-blue-500 text-[8px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1 shadow-lg shadow-blue-500/20">
+              <RefreshCw className="h-2 w-2 animate-spin" />
+              SYNCING
+            </div>
           </div>
-          <Button className="w-full mt-6 bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-300">
+          <Button 
+            onClick={() => setIsLibraryOpen(true)}
+            className="w-full mt-6 bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-300"
+          >
             Open Media Library
           </Button>
         </CardContent>
       </Card>
+      <MediaLibrary 
+        isOpen={isLibraryOpen}
+        onClose={() => setIsLibraryOpen(false)}
+      />
     </div>
   );
 }
