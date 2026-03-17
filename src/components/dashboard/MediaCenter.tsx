@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Play, Pause, SkipBack, SkipForward, Volume2, Video, Images, Music } from 'lucide-react';
 import { businessData } from '@/lib/mock-data';
 import { Slider } from '@/components/ui/slider';
@@ -67,9 +68,9 @@ export function MediaCenter({ variant }: MediaCenterProps) {
         </CardHeader>
         <CardContent>
           <div className="relative aspect-video rounded-xl overflow-hidden bg-zinc-800 group cursor-pointer border border-zinc-700">
-            <img 
-              src={businessData.media.promoVideo} 
-              alt="Promo Video" 
+            <img
+              src={businessData.media.promoVideo || "https://images.unsplash.com/photo-1618005182386-a1a8bd68d6e7?auto=format&fit=crop&q=80&w=800"}
+              alt="Promo Video"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
@@ -101,7 +102,7 @@ export function MediaCenter({ variant }: MediaCenterProps) {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3">
-            {businessData.media.assets.map((url, i) => (
+            {(businessData.media.assets || []).map((url, i) => (
               <div key={i} className="aspect-square rounded-lg overflow-hidden border border-zinc-700 bg-zinc-800 group cursor-pointer">
                 <img src={url} alt={`Asset ${i}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
               </div>
