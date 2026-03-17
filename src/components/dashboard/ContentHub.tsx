@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { businessData } from '@/lib/mock-data';
+import { businessData, ContentItem } from '@/lib/mock-data';
 import { Send, Clock, CheckCircle2, FileText, Play, Radio, Share2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { QuickPostModal } from './QuickPostModal';
 const IconMap = {
   Article: FileText,
   Video: Play,
@@ -12,6 +13,11 @@ const IconMap = {
   Social: Share2,
 };
 export function ContentHub() {
+  const [selectedItem, setSelectedItem] = useState<ContentItem | null>(null);
+  const [publishedIds, setPublishedIds] = useState<Set<string>>(new Set());
+  const handleSuccess = (id: string) => {
+    setPublishedIds((prev) => new Set(prev).add(id));
+  };
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -24,16 +30,17 @@ export function ContentHub() {
         </Button>
       </div>
       <Tabs defaultValue="month1" className="w-full">
-        <TabsList className="bg-zinc-900 border border-zinc-800">
+        <TabsList className="bg-zinc-900 border border-zinc-800 p-1">
           <TabsTrigger value="month1" className="data-[state=active]:bg-zinc-800">Month 1</TabsTrigger>
           <TabsTrigger value="month2" className="data-[state=active]:bg-zinc-800">Month 2</TabsTrigger>
           <TabsTrigger value="month3" className="data-[state=active]:bg-zinc-800">Month 3</TabsTrigger>
         </TabsList>
         {(['month1', 'month2', 'month3'] as const).map((mKey) => (
-          <TabsContent key={mKey} value={mKey} className="mt-6">
+          <TabsContent key={mKey} value={mKey} className="mt-6 focus-visible:outline-none">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {businessData.contentRoadmap[mKey].map((item) => {
                 const Icon = IconMap[item.type];
+                const isItemPublished = item.status === 'Published' || publishedIds.has(item.id);
                 return (
                   <Card key={item.id} className="group bg-zinc-900 border-zinc-800 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1">
                     <CardContent className="p-6 space-y-4">
@@ -41,13 +48,13 @@ export function ContentHub() {
                         <div className="p-2 rounded-lg bg-zinc-800 text-zinc-400 group-hover:text-blue-400 transition-colors">
                           <Icon className="h-5 w-5" />
                         </div>
-                        <Badge variant={item.status === 'Published' ? 'default' : 'outline'} className={
-                          item.status === 'Published' ? 'bg-green-500/10 text-green-400 border-green-500/20' : 
-                          item.status === 'Scheduled' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 
+                        <Badge variant={isItemPublished ? 'default' : 'outline'} className={
+                          isItemPublished ? 'bg-green-500/10 text-green-400 border-green-500/20' :
+                          item.status === 'Scheduled' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' :
                           'bg-zinc-800 text-zinc-400'
                         }>
-                          {item.status === 'Published' ? <CheckCircle2 className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                          {item.status}
+                          {isItemPublished ? <CheckCircle2 className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
+                          {isItemPublished ? 'Published' : item.status}
                         </Badge>
                       </div>
                       <div className="space-y-2">
@@ -56,9 +63,16 @@ export function ContentHub() {
                       </div>
                       <div className="pt-4 flex items-center justify-between">
                         <span className="text-2xs font-mono text-zinc-500 uppercase">{item.date}</span>
-                        <Button variant="ghost" size="sm" className="h-8 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 p-0 px-2">
-                          Quick Post →
-                        </Button>
+                        {!isItemPublished && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => setSelectedItem(item)}
+                            className="h-8 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 p-0 px-2"
+                          >
+                            Quick Post →
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
@@ -68,6 +82,12 @@ export function ContentHub() {
           </TabsContent>
         ))}
       </Tabs>
+      <QuickPostModal 
+        item={selectedItem} 
+        isOpen={!!selectedItem} 
+        onClose={() => setSelectedItem(null)} 
+        onSuccess={handleSuccess}
+      />
     </div>
   );
 }

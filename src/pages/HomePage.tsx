@@ -5,38 +5,55 @@ import { SeoHealth } from '@/components/dashboard/SeoHealth';
 import { GeoAuthority } from '@/components/dashboard/GeoAuthority';
 import { ContentHub } from '@/components/dashboard/ContentHub';
 import { MediaCenter } from '@/components/dashboard/MediaCenter';
+import { Storyboards } from '@/components/dashboard/Storyboards';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.15,
     },
   },
 };
 const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: { y: 0, opacity: 1 },
+  hidden: { y: 30, opacity: 0 },
+  visible: { 
+    y: 0, 
+    opacity: 1,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 15
+    }
+  },
 };
 export function HomePage() {
+  const lastUpdated = format(new Date(), 'MMM dd, HH:mm');
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-50 font-sans selection:bg-blue-500/30">
-      <ThemeToggle />
+      <div className="absolute top-4 right-20 z-50 flex items-center gap-4">
+        <Badge variant="outline" className="border-zinc-800 bg-zinc-900 text-zinc-400 py-1">
+          Last Updated: {lastUpdated}
+        </Badge>
+        <ThemeToggle className="relative top-0 right-0" />
+      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-8 md:py-10 lg:py-12 space-y-8">
+        <div className="py-8 md:py-12 lg:py-16 space-y-12">
           <motion.div
             initial="hidden"
             animate="visible"
             variants={containerVariants}
-            className="space-y-8"
+            className="space-y-12"
           >
             {/* Full Width Hero */}
             <motion.section variants={itemVariants}>
               <BrandHero />
             </motion.section>
             {/* Main Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <motion.div variants={itemVariants} className="lg:col-span-1">
                 <SeoHealth />
               </motion.div>
@@ -51,10 +68,22 @@ export function HomePage() {
             <motion.section variants={itemVariants}>
               <ContentHub />
             </motion.section>
+            {/* Storyboards Section */}
+            <motion.section variants={itemVariants}>
+              <Storyboards />
+            </motion.section>
             {/* Media/Video Section */}
             <motion.section variants={itemVariants}>
               <MediaCenter variant="full" />
             </motion.section>
+            <motion.footer variants={itemVariants} className="pt-8 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-4">
+              <p className="text-zinc-500 text-sm">© 2024 Local Growth Command • Powered by Semantic AI</p>
+              <div className="flex gap-6 text-zinc-500 text-xs font-medium uppercase tracking-widest">
+                <a href="#" className="hover:text-blue-400 transition-colors">Documentation</a>
+                <a href="#" className="hover:text-blue-400 transition-colors">Support</a>
+                <a href="#" className="hover:text-blue-400 transition-colors">API Keys</a>
+              </div>
+            </motion.footer>
           </motion.div>
         </div>
       </div>
