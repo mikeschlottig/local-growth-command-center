@@ -36,22 +36,26 @@ export function HomePage() {
   const lastUpdated = format(new Date(), 'MMM dd, HH:mm');
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-50 font-sans selection:bg-blue-500/30 overflow-x-hidden">
-      <div className="absolute top-4 right-20 z-50 flex items-center gap-4">
-        <Badge variant="outline" className="border-zinc-800 bg-zinc-900 text-zinc-400 py-1">
+      <div className="fixed top-4 right-4 md:right-8 z-50 flex items-center gap-2 sm:gap-4 pointer-events-none">
+        <Badge variant="outline" className="border-zinc-800 bg-zinc-900/80 backdrop-blur-md text-zinc-400 py-1 hidden sm:flex pointer-events-auto">
           Last Updated: {lastUpdated}
         </Badge>
-        <ThemeToggle className="relative top-0 right-0" />
+        <div className="pointer-events-auto">
+          <ThemeToggle className="relative top-0 right-0" />
+        </div>
       </div>
       {/* Command Insights Marquee */}
-      <div className="bg-blue-600/10 border-b border-blue-500/20 py-2 overflow-hidden whitespace-nowrap">
-        <div className="flex animate-[shimmer_30s_linear_infinite] gap-12 items-center">
-          {Array.from({ length: 3 }).map((_, i) => (
+      <div className="bg-blue-600/10 border-b border-blue-500/20 py-2 overflow-hidden whitespace-nowrap sticky top-0 z-40 backdrop-blur-md">
+        <div className="flex animate-marquee gap-12 items-center w-max">
+          {Array.from({ length: 4 }).map((_, i) => (
             <React.Fragment key={i}>
               {businessData.insights.map((insight) => (
-                <div key={`${i}-${insight.id}`} className="flex items-center gap-2">
+                <div key={`${i}-${insight.id}`} className="flex items-center gap-2 px-4 border-r border-blue-500/10 last:border-0">
                   <Sparkles className="h-3 w-3 text-blue-400" />
-                  <span className="text-xs font-medium text-blue-300 uppercase tracking-wider">{insight.text}</span>
-                  <span className="text-[10px] text-zinc-500">{insight.timestamp}</span>
+                  <span className="text-[10px] md:text-xs font-medium text-blue-300 uppercase tracking-wider">
+                    {insight.text}
+                  </span>
+                  <span className="text-[10px] text-zinc-500 font-mono">{insight.timestamp}</span>
                 </div>
               ))}
             </React.Fragment>

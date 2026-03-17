@@ -17,11 +17,24 @@ export function MediaCenter({ variant }: MediaCenterProps) {
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
-    if (variant === 'audio' && !audioRef.current) {
-      audioRef.current = new Audio(businessData.media.podcastUrl);
-      audioRef.current.addEventListener('timeupdate', () => setCurrentTime(audioRef.current?.currentTime || 0));
-      audioRef.current.addEventListener('loadedmetadata', () => setDuration(audioRef.current?.duration || 0));
-      audioRef.current.addEventListener('ended', () => setIsPlaying(false));
+    if (variant === 'audio') {
+      const audio = new Audio(businessData.media.podcastUrl);
+      audioRef.current = audio;
+      const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
+      const handleLoadedMetadata = () => setDuration(audio.duration);
+      const handleEnded = () => setIsPlaying(false);
+      audio.addEventListener('timeupdate', handleTimeUpdate);
+      audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+      audio.addEventListener('ended', handleEnded);
+      return () => {
+        audio.pause();
+        audio.removeEventListener('timeupdate', handleTimeUpdate);
+        audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+        audio.removeEventListener('ended', handleEnded);
+        audio.src = "";
+        audio.load();
+        audioRef.current = null;
+      };
     }
   }, [variant]);
   const togglePlay = () => {
@@ -29,7 +42,7 @@ export function MediaCenter({ variant }: MediaCenterProps) {
     if (isPlaying) {
       audioRef.current.pause();
     } else {
-      audioRef.current.play();
+      audioRef.current.play().catch(err => console.error("Audio play blocked", err));
     }
     setIsPlaying(!isPlaying);
   };
@@ -178,7 +191,7 @@ export function MediaCenter({ variant }: MediaCenterProps) {
               SYNCING
             </div>
           </div>
-          <Button 
+          <Button
             onClick={() => setIsLibraryOpen(true)}
             className="w-full mt-6 bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-300"
           >
@@ -186,7 +199,7 @@ export function MediaCenter({ variant }: MediaCenterProps) {
           </Button>
         </CardContent>
       </Card>
-      <MediaLibrary 
+      <MediaLibrary
         isOpen={isLibraryOpen}
         onClose={() => setIsLibraryOpen(false)}
       />
